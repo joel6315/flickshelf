@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Flick shelf</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230d4a52'/%3E%3Cpath d='M7 5h10v14l-5-4-5 4z' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;650&display=swap">
+<style>
+:root{color-scheme:dark;--g:#0d4a52;--ink:#fff;--dim:rgba(255,255,255,.74);--line:rgba(255,255,255,.24);--ax:clamp(20px,16vw,230px);--row:68px;--cw:124px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--g);color:var(--ink);font:16px/1.45 "Albert Sans",system-ui,sans-serif;overflow:hidden;transition:background-color .35s}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:none;cursor:pointer;white-space:nowrap}
+button:hover{background:rgba(255,255,255,.14)}
+button.main{background:#fff;color:#111;border-color:#fff;font-weight:650}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+/* #catch is a scroller bigger than the screen: if a headset sends plain scrolling instead of wheel events, it is still felt */
+#catch{position:absolute;inset:0;overflow:auto;scrollbar-width:none;overscroll-behavior:none}
+#catch::-webkit-scrollbar{display:none}
+#room{width:300%;height:300%}
+#stage{position:sticky;left:0;top:0;width:33.3334%;height:33.3334%;overflow:hidden;display:grid;grid-template-rows:auto auto minmax(0,1fr);touch-action:none;user-select:none}
+#back{position:absolute;right:-6vmin;bottom:-16vmin;font-size:92vmin;opacity:.07;pointer-events:none}
+#back svg{stroke-width:1.1}
+header{position:relative;display:flex;align-items:center;gap:8px;padding:14px 20px 4px}
+header h1{font-size:17px;font-weight:650;margin:0 auto 0 0;white-space:nowrap}
+#cats{position:relative;height:128px;overflow:hidden}
+#ctrack{position:absolute;left:var(--cx,var(--ax));top:0;display:flex;transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+#ctrack button{flex:none;width:var(--cw);height:124px;min-height:0;padding:0 4px;border:0;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;opacity:.6;transition:opacity .2s}
+#ctrack button span{font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#ctrack svg{font-size:38px;transition:font-size .2s}
+#ctrack .on{opacity:1}#ctrack .on svg{font-size:56px}#ctrack .on span{font-size:18px;font-weight:650}
+#ctrack button:focus-visible{outline-offset:-4px}
+main{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,48px);padding:6px clamp(20px,4vw,64px) 24px var(--ax)}
+#list{position:relative;overflow:hidden;-webkit-mask:linear-gradient(#000 82%,transparent);mask:linear-gradient(#000 82%,transparent)}
+#ltrack{transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+#ltrack a{display:flex;flex-direction:column;justify-content:center;height:var(--row);padding:0 18px;border-radius:16px;color:inherit;text-decoration:none;opacity:.78}
+#ltrack a b{font-size:19px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ltrack a small{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ltrack a:hover{background:rgba(255,255,255,.1)}
+#ltrack .on,#ltrack .on:hover{background:#fff;color:#111;opacity:1}#ltrack .on b{font-weight:650}
+#ltrack a:focus-visible{outline-offset:-5px;outline-color:var(--g)}
+#view{display:flex;flex-direction:column;gap:14px}
+#shot{flex:0 1 auto;aspect-ratio:16/10;min-height:120px;width:100%;border-radius:20px;overflow:hidden;position:relative;display:block;color:#fff;text-decoration:none;background:color-mix(in srgb,var(--g) 68%,#fff);box-shadow:0 18px 40px rgba(0,0,0,.32)}
+#shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+#shot i{position:absolute;right:2%;bottom:-.2em;font:650 min(34vw,46vh)/1 "Albert Sans",sans-serif;opacity:.3}
+#shot em{position:absolute;left:24px;top:20px;font-style:normal;font-size:20px;font-weight:650;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35);overflow-wrap:anywhere;padding-right:24px}
+#info{display:flex;gap:10px;align-items:center;flex:none}
+#info div{flex:1}#info h2{margin:0;font-size:clamp(22px,2.6vw,34px);line-height:1.1;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#info p{margin:4px 0 0;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#empty{padding:8px 0;max-width:34ch}#empty p{margin:0 0 16px;font-size:19px}
+#toast{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:#fff;color:#111;border-radius:26px;padding:8px 10px 8px 20px;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.4);z-index:3}
+#toast span{padding-block:8px;padding-right:10px}#toast button{border-color:#bbb}#toast button:hover{background:#eee}
+@media(max-width:900px){:root{--ax:20px;--cw:104px;--cx:112px}}
+@media(max-width:640px){
+ header button{flex:none}header{overflow-x:auto;touch-action:pan-x;padding-inline:16px}header h1{display:none}
+ #cats{height:108px}#ctrack button{height:104px}#ctrack svg{font-size:30px}#ctrack .on svg{font-size:42px}
+ main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:4px 16px 12px;gap:14px;--row:60px}
+ #view{order:-1;gap:10px}#shot{max-height:30vh}}
+</style>
+<div id="catch"><div id="room"><div id="stage">
+<div id="back" aria-hidden="true"></div>
+<header><h1>Flick shelf</h1>
+<button id="bAdd" class="main">Add site</button><button id="bCat">New category</button><button id="bCatEd">Edit category</button><button id="bImp">Import</button><button id="bExp">Back up</button><button id="bHelp">Controls</button></header>
+<nav id="cats" aria-label="Categories"><div id="ctrack"></div></nav>
+<main><div id="list"><div id="ltrack"></div><div id="empty" role="status"><p>Loading your sites…</p></div></div>
+<section id="view" hidden aria-label="Preview"><a id="shot"></a><div id="info"><div><h2 id="vt"></h2><p id="vh"></p></div><button id="bEd">Edit</button></div></section></main>
+</div></div></div>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+
+<style>
+dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:24px;padding:24px;background:#fff;color:#16181a;color-scheme:light;box-shadow:0 24px 80px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h2{margin:0 0 16px;font-size:24px;line-height:1.1}
+dialog label,legend{display:block;font-weight:650;font-size:15px;margin:14px 0 6px;padding:0}
+dialog input:not([type=radio],[type=checkbox],[type=file]),dialog select,dialog textarea{width:100%;min-height:46px;padding:10px 14px;border:1px solid #8b9094;border-radius:12px;background:#fff;font-size:16px}
+dialog button{border-color:#8b9094}dialog button:hover{background:#eceeef}
+dialog .main{background:#16181a;color:#fff}dialog .main:hover{background:#3a3e42}
+dialog :focus-visible{outline-color:#1c5fd4}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.acts .main{margin-left:auto}
+.err{color:#b3122a;margin:12px 0 0}.err:empty{display:none}
+fieldset{border:0;padding:0;margin:0}.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick label{margin:0;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;cursor:pointer;font-size:26px;border:1px solid #c5c9cc;position:relative}
+.pick input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.pick label:has(:checked){outline:3px solid #16181a;outline-offset:2px}.pick label:has(:focus-visible){outline-color:#1c5fd4}
+#drop{border:2px dashed #8b9094;border-radius:14px;padding:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#drop img{width:128px;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:8px}#drop p{margin:0;flex:1 1 180px;font-size:15px}
+#folders label,.ck{display:flex;gap:10px;align-items:center;font-weight:400;min-height:40px;margin:0}#folders input,.ck input{width:22px;height:22px;flex:none}dialog .ck{margin-top:12px;font-weight:400}
+#dHelp dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:0}#dHelp dt{font-weight:650}#dHelp dd{margin:0}
+#sig{margin:18px 0 0;padding:14px;border-radius:12px;background:#eceeef;min-height:52px}
+</style>
+<dialog id="dSite" aria-labelledby="tSite"><form novalidate><h2 id="tSite">Add site</h2>
+<label for="sUrl">Web address</label><input id="sUrl" inputmode="url" autocomplete="off" placeholder="example.com">
+<label for="sTitle">Name</label><input id="sTitle" autocomplete="off" placeholder="Uses the address if left blank">
+<label for="sCat">Category</label><select id="sCat"></select>
+<label for="sNote">Note (optional)</label><input id="sNote" autocomplete="off">
+<label for="sFile">Preview image (optional)</label><div id="drop"><img id="sImg" alt="Current preview" hidden><p>Choose a screenshot, drop one here, or paste it with Ctrl+V. Your own image is used first.</p><input type="file" id="sFile" accept="image/*" hidden><button type="button" id="sPick">Choose image</button><button type="button" id="sClr" hidden>Remove image</button></div>
+<label class="ck"><input type="checkbox" id="sAuto"><span>Get a preview automatically if I have no image. This sends the address to thum.io, a screenshot service.</span></label>
+<p class="err" role="alert"></p>
+<div class="acts"><span id="sMore"><button type="button" id="sUp">Move up</button> <button type="button" id="sDn">Move down</button> <button type="button" id="sDel">Delete</button></span><button class="main">Save</button><button type="button" data-x>Cancel</button></div></form></dialog>
+<dialog id="dCat" aria-labelledby="tCat"><form novalidate><h2 id="tCat">New category</h2>
+<label for="cName">Name</label><input id="cName" autocomplete="off" maxlength="30">
+<fieldset><legend>Icon</legend><div class="pick" id="cIcon"></div></fieldset>
+<fieldset><legend>Colour</legend><div class="pick" id="cCol"></div></fieldset>
+<p class="err" role="alert"></p>
+<div class="acts"><span id="cMore"><button type="button" id="cUp">Move left</button> <button type="button" id="cDn">Move right</button> <button type="button" id="cDel">Delete</button></span><button class="main">Save</button><button type="button" data-x>Cancel</button></div></form></dialog>
+<dialog id="dImp" aria-labelledby="tImp"><form novalidate><h2 id="tImp">Import sites</h2>
+<label for="iFile">Flick shelf backup, or a bookmarks file from a browser</label><input type="file" id="iFile" accept=".json,.html,.htm,application/json,text/html">
+<fieldset id="iHow" hidden><legend>This backup should</legend><label class="ck"><input type="radio" name="how" value="merge" checked>Be added to this shelf</label><label class="ck"><input type="radio" name="how" value="replace">Replace this shelf completely</label></fieldset>
+<div id="folders"></div>
+<label for="iText">Or paste links, one per line</label><textarea id="iText" rows="5" placeholder="https://example.com My site"></textarea>
+<p style="margin:8px 0 0;font-size:15px">Folders become categories. Pasted links go into the category you have open.</p>
+<label class="ck"><input type="checkbox" id="iAuto"><span>Get previews automatically for new links, through thum.io</span></label>
+<p class="err" role="alert"></p><div class="acts"><button class="main">Import</button><button type="button" data-x>Cancel</button></div></form></dialog>
+<dialog id="dHelp" aria-labelledby="tHelp"><h2 id="tHelp">Controls</h2>
+<dl><dt>Stick left or right</dt><dd>Change category</dd><dt>Stick up or down</dt><dd>Change site. Hold to keep moving.</dd><dt>Trigger on the preview</dt><dd>Open the site</dd><dt>Keyboard</dt><dd>Arrow keys, then Enter</dd><dt>Phone</dt><dd>Swipe, then tap the preview</dd></dl>
+<p style="margin:16px 0 0">In a headset, point the controller at this page while you move the stick.</p>
+<p id="sig" role="status">Move the stick now to test it.</p>
+<div class="acts"><button type="button" class="main" data-x>Done</button></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i);
+const IC={chat:'<path d="M4 5h16v11H11l-5 4v-4H4z"/>',play:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',book:'<path d="M12 6c-2-1.600-5-2-8-2v14c3 0 6 .4 8 2 2-1.600 5-2 8-2V4c-3 0-6 .4-8 2zM12 6v14"/>',tool:'<path d="M14.500 6.500a4 4 0 0 1 5-3.300l-2.500 2.500 1.500 2 2.700-2a4.200 4.200 0 0 1-5.700 5L8 18.500a2 2 0 0 1-3-3l7.500-7z"/>',game:'<rect x="2.500" y="7" width="19" height="11" rx="5.500"/><path d="M8 10.500v4M6 12.500h4M15 11.500h.01M17.500 14h.01"/>',music:'<circle cx="7" cy="17" r="3"/><circle cx="17" cy="15" r="3"/><path d="M10 17V6l10-2v11"/>',shop:'<path d="M5 8h14l1 12H4zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/>',image:'<rect x="3" y="4" width="18" height="16" rx="2.500"/><circle cx="8.500" cy="9.500" r="1.600"/><path d="M4 18l5.500-5 3.500 3 3-2.500 4.500 4"/>',cloud:'<path d="M7 18.500a4.500 4.500 0 0 1-.3-9A6 6 0 0 1 18 10.500a4 4 0 0 1-.5 8z"/>',code:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.500 5l-3 14"/>',star:'<path d="M12 3.500l2.600 5.500 6 .8-4.400 4.200 1.100 6-5.300-2.900L6.700 20l1.100-6L3.400 9.800l6-.8z"/>',cube:'<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>',home:'<path d="M3.500 11.500L12 4l8.500 7.500M6 10v10h12V10M10 20v-6h4v6"/>'};
+const COL={petrol:'#0d4a52',oxblood:'#6b1f2a',cobalt:'#1c3f8f',clay:'#8a3d1f',aubergine:'#4a2347',moss:'#3d4a1c',berry:'#7c1d4f',graphite:'#2c2f33'};
+const ico=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||IC.star}</svg>`;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return''}};
+const fix=u=>{u=u.trim();if(!u)return'';if(!/^[a-z][a-z\d+.-]*:\/\//i.test(u))u='https://'+u;try{const x=new URL(u);return/^https?:$/.test(x.protocol)&&/\.|^localhost$/.test(x.hostname)?x.href:''}catch{return''}};
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+/* storage: everything stays in this browser, in IndexedDB */
+const pics=new Map;                       // image id -> object URL
+const blob=id=>pics.get(id)||'';
+const idb=new Promise((ok,no)=>{const q=indexedDB.open('flick-shelf',1);q.onupgradeneeded=()=>{for(const n of['cats','sites','images'])q.result.createObjectStore(n)};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const tx=async(store,mode,fn)=>{const d=await idb;return new Promise((ok,no)=>{const t=d.transaction(store,mode),r=fn(t.objectStore(store));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error||new Error('This browser is out of storage space.'))})};
+const all=async s=>{const[k,v]=await Promise.all([tx(s,'readonly',o=>o.getAllKeys()),tx(s,'readonly',o=>o.getAll())]);return k.map((id,i)=>[id,v[i]])};
+const chan='BroadcastChannel'in window?new BroadcastChannel('flick-shelf'):null;
+let late=0;const changed=()=>{clearTimeout(late);late=setTimeout(load,15);chan?.postMessage(1)};
+const keepPic=(id,b)=>{if(!pics.has(id))pics.set(id,URL.createObjectURL(b))};
+const store={doc(p){const[s,id]=p.split('/');return{set:async v=>{await tx(s,'readwrite',o=>o.put(v,id));changed()},delete:async()=>{await tx(s,'readwrite',o=>o.delete(id));changed()}}}};
+const pictures={async upload(b,id=uid()){await tx('images','readwrite',o=>o.put(b,id));keepPic(id,b);return{id}}};
+async function load(){for(const[id,b]of await all('images'))keepPic(id,b);cats=(await all('cats')).map(([id,v])=>({...v,id})).sort(by);sites=(await all('sites')).map(([id,v])=>({...v,id})).filter(s=>/^https?:\/\//i.test(s.url));got=2;draw()}
+if(chan)chan.onmessage=()=>load();
+
+/* automatic previews: only public addresses, and never the part after ? or # */
+const shotUrl=u=>{try{const x=new URL(u);if(!/\.[a-z]{2,}$/i.test(x.hostname)||/\.(local|lan|home|internal)$/i.test(x.hostname))return'';return'https://image.thum.io/get/width/1120/crop/700/noanimate/'+x.origin+x.pathname}catch{return''}};
+
+let db=null,assets=null,cats=[],sites=[],got=0,pos=ls.get('shelf-pos')||{cat:null,at:{}},msg='Loading your sites…';
+const by=(a,b)=>(a.order||0)-(b.order||0);
+const ci=()=>Math.max(0,cats.findIndex(c=>c.id===pos.cat));
+const cat=()=>cats[ci()];
+const inCat=id=>sites.filter(s=>s.cat===id).sort(by);
+const here=()=>cat()?inCat(cat().id):[];
+const si=()=>{const c=cat();return c?Math.max(0,here().findIndex(s=>s.id===pos.at[c.id])):0};
+const cur=()=>here()[si()];
+
+/* drawing */
+function draw(){
+  $('ctrack').replaceChildren(...cats.map(c=>{const b=document.createElement('button');b.innerHTML=ico(c.icon)+'<span></span>';b.lastChild.textContent=c.name;b.onclick=()=>{pos.cat=c.id;drawList()};return b}));
+  drawList();
+}
+function drawList(){
+  const c=cat(),L=here();if(c)pos.cat=c.id;
+  document.body.style.setProperty('--g',COL[c&&c.color]||COL.petrol);$('back').innerHTML=c?ico(c.icon):'';
+  $('ltrack').replaceChildren(...L.map((s,i)=>{const a=document.createElement('a'),b=document.createElement('b'),m=document.createElement('small');a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';a.draggable=false;b.textContent=s.title;m.textContent=host(s.url);a.append(b,m);a.onclick=e=>{if(i!==si()){e.preventDefault();pos.at[cat().id]=s.id;mark()}};return a}));
+  const e=$('empty');e.hidden=!!L.length;
+  if(!L.length){const p=document.createElement('p');p.textContent=got<2&&!cats.length?msg:c?'Nothing saved in '+c.name+' yet.':'No categories yet. Make one, or use Import to load a backup.';e.replaceChildren(p);
+    if(db){const b=document.createElement('button');b.className='main';b.textContent=c?'Add a site':'Make a category';b.onclick=()=>c?siteForm():catForm();e.append(b)}}
+  $('ltrack').style.transition='none';mark();$('ltrack').offsetHeight;$('ltrack').style.transition='';
+}
+let wait=0;
+function mark(){
+  const k=ci(),i=si(),s=cur(),cw=parseFloat(getComputedStyle($('ctrack')).getPropertyValue('--cw')),rh=$('ltrack').firstChild?.offsetHeight||68;
+  $('ctrack').style.transform=`translateX(${-k*cw}px)`;
+  [...$('ctrack').children].forEach((b,j)=>{b.classList.toggle('on',j===k);b.setAttribute('aria-pressed',j===k)});
+  $('ltrack').style.transform=`translateY(${-Math.max(0,i-1)*rh}px)`;
+  [...$('ltrack').children].forEach((a,j)=>{a.classList.toggle('on',j===i);j===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')});
+  $('view').hidden=!s;
+  if(s){const v=$('shot');v.href=s.url;v.target='_blank';v.rel='noopener noreferrer';v.draggable=false;v.setAttribute('aria-label','Open '+s.title);v.replaceChildren();
+    const card=()=>{const t=document.createElement('i'),h=document.createElement('em');t.textContent=[...s.title][0]?.toUpperCase()||'';h.textContent=host(s.url);v.replaceChildren(t,h)};
+    const own=s.img&&blob(s.img),src=own||(s.auto?shotUrl(s.url):'');clearTimeout(wait);
+    if(src){const m=new Image;m.alt='';m.draggable=false;if(own){m.onerror=card;m.src=own;v.append(m)}
+      else{card();m.onload=()=>{if(cur()?.id===s.id&&v.href===s.url)v.replaceChildren(m)};wait=setTimeout(()=>{m.src=src},350)}}else card()
+    $('vt').textContent=s.title;$('vh').textContent=s.note||host(s.url)}
+  $('bCatEd').disabled=!cat()||!db;for(const b of['bAdd','bCat','bImp','bEd','bExp'])$(b).disabled=!db;
+  ls.set('shelf-pos',pos);
+}
+const open=()=>document.querySelector('dialog[open]');
+function go(axis,d){
+  if(open()){if($('dHelp').open)$('sig').textContent='Received: '+(axis==='x'?(d>0?'right':'left'):(d>0?'down':'up'))+'. The stick works.';return}
+  if(axis==='x'){const n=ci()+d;if(n<0||n>=cats.length)return;pos.cat=cats[n].id;drawList()}
+  else{const L=here(),n=si()+d;if(n<0||n>=L.length)return;pos.at[cat().id]=L[n].id;mark()}
+}
+
+/* stick: one flick is one step, holding repeats. Wheel events and plain scrolling both feed it */
+const G={t:0,ax:0,ay:0,lock:'',dir:0,n:0,next:0,peak:0};
+function feed(dx,dy){
+  const t=performance.now();
+  if(t-G.t>160)Object.assign(G,{ax:0,ay:0,lock:'',dir:0,n:0,next:0,peak:0});
+  G.t=t;
+  if(!G.lock){G.ax+=dx;G.ay+=dy;if(Math.max(Math.abs(G.ax),Math.abs(G.ay))<4)return;G.lock=Math.abs(G.ax)>Math.abs(G.ay)?'x':'y'}
+  const d=G.lock==='x'?dx||(G.n?0:G.ax):dy||(G.n?0:G.ay);if(!d)return;
+  const s=Math.sign(d),m=Math.abs(d);
+  if(G.dir&&s!==G.dir){G.n=0;G.next=0;G.peak=0}
+  G.dir=s;G.peak=Math.max(G.peak,m);
+  if(t<G.next||(G.n&&m<G.peak*.25))return;
+  G.n++;G.next=t+(G.n===1?420:170);go(G.lock,s);
+}
+const inField=e=>{const d=open();return d&&d!==$('dHelp')};
+addEventListener('wheel',e=>{if(e.ctrlKey||inField(e))return;e.preventDefault();const k=e.deltaMode?30:1;feed(e.deltaX*k,e.deltaY*k)},{passive:false});
+const C=$('catch');let home=[0,0];
+const centre=()=>{C.scrollTo({left:C.clientWidth,top:C.clientHeight,behavior:'instant'});home=[C.scrollLeft,C.scrollTop]};
+C.addEventListener('scroll',()=>{const x=C.scrollLeft-home[0],y=C.scrollTop-home[1];if(Math.abs(x)<1&&Math.abs(y)<1)return;centre();feed(x,y)});
+addEventListener('resize',()=>{centre();mark()});
+
+/* touch */
+let T=null,swiped=false;
+$('stage').addEventListener('pointerdown',e=>{swiped=false;if(e.pointerType==='touch'&&!e.target.closest('header'))T={x:e.clientX,y:e.clientY,l:''}});
+addEventListener('pointermove',e=>{if(!T||e.pointerType!=='touch')return;const x=T.x-e.clientX,y=T.y-e.clientY,l=T.l||(Math.abs(x)>Math.abs(y)?'x':'y'),d=l==='x'?x:y;if(Math.abs(d)<(l==='x'?70:44))return;T={x:e.clientX,y:e.clientY,l};swiped=true;go(l,Math.sign(d))});
+for(const n of['pointerup','pointercancel'])addEventListener(n,()=>{T=null});
+$('stage').addEventListener('click',e=>{if(swiped){e.preventDefault();e.stopPropagation();swiped=false}},true);
+
+/* keyboard and gamepad */
+addEventListener('keydown',e=>{const k={ArrowLeft:['x',-1],ArrowRight:['x',1],ArrowUp:['y',-1],ArrowDown:['y',1]}[e.key];
+  if(inField(e)||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(k){e.preventDefault();go(...k);if(!open())$('ltrack').querySelector('.on')?.focus({preventScroll:true})}
+  else if(e.key==='Enter'&&!open()&&(e.target===document.body)&&cur())$('shot').click()});
+let P={k:'',next:0,a:false},pads=false;
+function poll(){let g=[];try{g=[...navigator.getGamepads()].filter(Boolean)}catch{return}
+  let k='',a=false;for(const p of g){for(const o of[0,2]){const x=p.axes[o]||0,y=p.axes[o+1]||0;if(Math.max(Math.abs(x),Math.abs(y))>.55)k=Math.abs(x)>Math.abs(y)?'x'+Math.sign(x):'y'+Math.sign(y)}
+    const b=i=>p.buttons[i]?.pressed;if(p.mapping==='standard')k=b(12)?'y-1':b(13)?'y1':b(14)?'x-1':b(15)?'x1':k;a=a||b(0)}
+  const t=performance.now();if(!k)P.k='';else if(k!==P.k||t>P.next){P.next=t+(k!==P.k?420:170);P.k=k;go(k[0],+k.slice(1))}
+  if(a&&!P.a&&!open()&&cur())$('shot').click();P.a=a;requestAnimationFrame(poll)}
+addEventListener('gamepadconnected',()=>{if(!pads){pads=true;poll()}});
+
+/* saving */
+let undo=null,tt;
+function toast(t,fn){const b=$('toast');b.firstChild.textContent=t;b.lastChild.hidden=!fn;undo=fn;b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,fn?9000:5000)}
+$('toast').lastChild.onclick=async()=>{const f=undo;$('toast').hidden=true;try{await f?.()}catch{toast("Couldn't undo that. Check your connection.")}};
+const strip=({id,...d})=>d;
+const put=(col,o)=>db.doc(col+'/'+o.id).set(strip(o));
+const del=(col,id)=>db.doc(col+'/'+id).delete();
+const top=a=>a.reduce((m,x)=>Math.max(m,x.order||0),0)+1;
+async function swap(col,L,o,d){const i=L.findIndex(x=>x.id===o.id),n=L[i+d];if(!n)return;const me=L[i],a=me.order,b=n.order===a?a+d*.5:n.order;await put(col,{...me,order:b});await put(col,{...n,order:a})}
+async function run(dlg,fn){const bs=[...dlg.querySelectorAll('button')],er=dlg.querySelector('.err');er.textContent='';const was=bs.map(b=>b.disabled);bs.forEach(b=>b.disabled=true);
+  try{const r=await fn();if(r!==false)dlg.close()}catch(e){er.textContent="That didn't save. "+(e&&e.message||'Check your connection and try again.')}finally{bs.forEach((b,i)=>b.disabled=was[i])}}
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&d===$('dHelp'))d.close()}));
+
+/* site form */
+let S=null,pic=null,url0=null;
+function showPic(src){$('sImg').hidden=$('sClr').hidden=!src;if(src)$('sImg').src=src}
+function siteForm(s){if(!cats.length){catForm();return}
+  S=s||null;pic=undefined;$('tSite').textContent=s?'Edit site':'Add site';$('sUrl').value=s?s.url:'';$('sTitle').value=s?s.title:'';$('sNote').value=s&&s.note||'';$('sFile').value='';
+  $('sCat').replaceChildren(...cats.map(c=>new Option(c.name,c.id)));$('sCat').value=s?s.cat:cat().id;$('sMore').hidden=!s;showPic(s&&s.img?blob(s.img):'');$('sAuto').checked=s?!!s.auto:ls.get('shelf-auto')!==false;
+  $('dSite').querySelector('.err').textContent='';$('dSite').showModal();$('sUrl').focus()}
+async function takePic(f){if(!f||!f.type.startsWith('image/'))return;try{const b=await createImageBitmap(f),k=Math.min(1,1120/b.width),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(Math.min(b.height*k,c.width));c.getContext('2d').drawImage(b,0,0,c.width,b.height*k);
+    pic=await new Promise(r=>c.toBlob(r,'image/jpeg',.84));if(url0)URL.revokeObjectURL(url0);showPic(url0=URL.createObjectURL(pic))}catch{$('dSite').querySelector('.err').textContent="That image couldn't be read. Try a PNG or JPEG."}}
+$('sPick').onclick=()=>$('sFile').click();$('sFile').onchange=e=>takePic(e.target.files[0]);$('sClr').onclick=()=>{pic=null;showPic('')};
+$('dSite').addEventListener('paste',e=>{const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));if(f&&assets){e.preventDefault();takePic(f)}});
+$('dSite').addEventListener('dragover',e=>e.preventDefault());$('dSite').addEventListener('drop',e=>{if(e.dataTransfer.files.length){e.preventDefault();takePic(e.dataTransfer.files[0])}});
+$('dSite').firstElementChild.onsubmit=e=>{e.preventDefault();const u=fix($('sUrl').value);if(!u){$('dSite').querySelector('.err').textContent='Enter a web address such as example.com.';$('sUrl').focus();return}
+  run($('dSite'),async()=>{let img=S&&S.img||'';if(pic===null)img='';else if(pic)img=(await assets.upload(pic)).id;
+    const c=$('sCat').value,o={id:S?S.id:uid(),title:$('sTitle').value.trim()||host(u),url:u,cat:c,note:$('sNote').value.trim(),img,auto:$('sAuto').checked,order:S&&S.cat===c?S.order:top(inCat(c))};
+    ls.set('shelf-auto',o.auto);await put('sites',o);await load();pos.cat=c;pos.at[c]=o.id;ls.set('shelf-pos',pos);drawList()})};
+$('sUp').onclick=()=>run($('dSite'),()=>swap('sites',inCat(S.cat),S,-1));$('sDn').onclick=()=>run($('dSite'),()=>swap('sites',inCat(S.cat),S,1));
+$('sDel').onclick=()=>run($('dSite'),async()=>{const o=S;await del('sites',o.id);toast('Deleted '+o.title,()=>put('sites',o))});
+
+/* category form */
+let K=null;
+$('cIcon').innerHTML=Object.keys(IC).map(n=>`<label>${ico(n)}<input type="radio" name="ic" value="${n}" aria-label="${n}"></label>`).join('');
+$('cCol').innerHTML=Object.keys(COL).map(n=>`<label style="background:${COL[n]}"><input type="radio" name="co" value="${n}" aria-label="${n}"></label>`).join('');
+const radio=(n,v)=>{const r=document.querySelector(`input[name=${n}][value="${v}"]`);if(r)r.checked=true};
+function catForm(c){K=c||null;$('tCat').textContent=c?'Edit category':'New category';$('cName').value=c?c.name:'';radio('ic',c?c.icon:'star');radio('co',c?c.color:Object.keys(COL)[cats.length%8]);$('cMore').hidden=!c;$('dCat').querySelector('.err').textContent='';$('dCat').showModal();$('cName').focus()}
+$('dCat').firstElementChild.onsubmit=e=>{e.preventDefault();const n=$('cName').value.trim();if(!n){$('dCat').querySelector('.err').textContent='Give the category a name.';return}
+  run($('dCat'),async()=>{const o={id:K?K.id:uid(),name:n,icon:document.querySelector('input[name=ic]:checked').value,color:document.querySelector('input[name=co]:checked').value,order:K?K.order:top(cats)};await put('cats',o);await load();pos.cat=o.id;ls.set('shelf-pos',pos);draw()})};
+$('cUp').onclick=()=>run($('dCat'),()=>swap('cats',cats,K,-1));$('cDn').onclick=()=>run($('dCat'),()=>swap('cats',cats,K,1));
+$('cDel').onclick=()=>run($('dCat'),async()=>{const o=K,L=inCat(o.id);for(const s of L)await del('sites',s.id);await del('cats',o.id);toast('Deleted '+o.name+(L.length?` and ${L.length} site${L.length>1?'s':''}`:''),async()=>{await put('cats',o);for(const s of L)await put('sites',s)})});
+
+/* import */
+let F=[],B=null;
+const toData=b=>new Promise((ok,no)=>{const f=new FileReader;f.onload=()=>ok(f.result);f.onerror=()=>no(f.error);f.readAsDataURL(b)});
+const fromData=d=>{const m=/^data:(image\/(?:jpeg|png|webp|gif));base64,(.+)$/.exec(d);if(!m)return null;const s=atob(m[2]);return new Blob([Uint8Array.from(s,c=>c.charCodeAt(0))],{type:m[1]})};
+$('bExp').onclick=async()=>{try{const used=new Set(sites.map(s=>s.img)),images={};for(const[id,b]of await all('images'))if(used.has(id))images[id]=await toData(b);
+  const d=new Date,day=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-'),a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify({app:'flick-shelf',v:1,cats,sites,images})],{type:'application/json'}));
+  a.href=u;a.download=`flick-shelf-${day}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);toast(`Backup of ${sites.length} site${sites.length===1?'':'s'} saved to your downloads`)}catch{toast("The backup couldn't be made. Try again.")}};
+async function restore(b,replace){
+  const text=(v,n)=>String(v??'').slice(0,n),ids=new Map,known=replace?[]:[...cats],mine=replace?[]:sites;let n=0,skip=0,first=null;
+  const images={};for(const[id,d]of Object.entries(b.images||{})){const x=fromData(d);if(x)images[id]=x}
+  const C=[],L=[];
+  for(const c of[...b.cats].sort(by)){const same=known.find(k=>k.id===c.id||k.name.toLowerCase()===text(c.name,30).toLowerCase());if(same){ids.set(c.id,same.id);continue}
+    const o={id:text(c.id,60).replace(/[^\w-]/g,'')||uid(),name:text(c.name,30)||'Imported',icon:IC[c.icon]?c.icon:'star',color:COL[c.color]?c.color:'petrol',order:top(known)};known.push(o);C.push(o);ids.set(c.id,o.id)}
+  const have=new Set(mine.map(s=>s.url)),taken=new Set(mine.map(s=>s.id)),next={};
+  for(const s of[...b.sites].sort(by)){const u=fix(text(s.url,4000)),cid=ids.get(s.cat);if(!u||!cid||have.has(u)){skip++;continue}have.add(u);
+    next[cid]??=top(mine.filter(x=>x.cat===cid));let id=text(s.id,60).replace(/[^\w-]/g,'');if(!id||taken.has(id))id=uid();taken.add(id);
+    L.push({id,title:text(s.title,200)||host(u),url:u,cat:cid,note:text(s.note,500),img:images[s.img]?s.img:'',auto:!!s.auto,order:next[cid]++});first=first||cid;n++}
+  if(replace&&!C.length)throw new Error('That backup is empty, so nothing was changed.');
+  const d=await idb;await new Promise((ok,no)=>{const t=d.transaction(['cats','sites','images'],'readwrite'),c=t.objectStore('cats'),s=t.objectStore('sites'),i=t.objectStore('images');if(replace){c.clear();s.clear()}
+    for(const o of C)c.put(strip(o),o.id);for(const o of L){s.put(strip(o),o.id);if(o.img)i.put(images[o.img],o.img)}t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error||new Error('This browser is out of storage space.'))});
+  chan?.postMessage(1);await load();if(first){pos.cat=replace?cats[0].id:first;drawList()}
+  toast(`Added ${n} site${n===1?'':'s'}`+(skip?`, skipped ${skip} you already had`:''))}
+$('iFile').onchange=async e=>{F=[];B=null;$('iHow').hidden=true;const f=e.target.files[0];
+  if(f&&/\.json$/i.test(f.name)){$('folders').replaceChildren();const er=$('dImp').querySelector('.err');er.textContent='';try{const b=JSON.parse(await f.text());if(b.app!=='flick-shelf'||!Array.isArray(b.cats)||!Array.isArray(b.sites))throw 0;B=b;$('iHow').hidden=false}catch{er.textContent="That file isn't a Flick shelf backup."}return}
+  if(f){const d=new DOMParser().parseFromString(await f.text(),'text/html'),m=new Map;
+    for(const a of d.querySelectorAll('a[href]')){const u=/^https?:/i.test(a.getAttribute('href'))&&fix(a.getAttribute('href'));if(!u)continue;const h=a.closest('dl')?.previousElementSibling,n=(h&&/^H\d$/.test(h.tagName)&&h.textContent.trim()||'Imported').slice(0,30);if(!m.has(n))m.set(n,[]);m.get(n).push({url:u,title:a.textContent.trim().slice(0,120)||host(u)})}
+    F=[...m].map(([name,items])=>({name,items}))}
+  $('folders').replaceChildren(...F.map((x,i)=>{const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.id='fo'+i;c.checked=true;l.append(c,`${x.name} (${x.items.length})`);return l}));
+  $('dImp').querySelector('.err').textContent=f&&!F.length?'No links found in that file.':''};
+$('dImp').firstElementChild.onsubmit=e=>{e.preventDefault();run($('dImp'),async()=>{
+  if(B){await restore(B,document.querySelector('input[name=how]:checked').value==='replace');B=null;$('iFile').value='';$('iHow').hidden=true;return}
+  const er=$('dImp').querySelector('.err'),jobs=F.filter((x,i)=>$('fo'+i).checked).map(x=>({...x}));
+  const pasted=$('iText').value.split('\n').map(l=>{const m=l.match(/https?:\/\/\S+/i)||l.match(/\S+\.\S+/);if(!m)return;const u=fix(m[0]);return u&&{url:u,title:l.replace(m[0],'').replace(/^[\s\-–:|]+|[\s\-–:|]+$/g,'')||host(u)}}).filter(Boolean);
+  if(pasted.length)jobs.push({name:cat()?cat().name:'Imported',items:pasted});
+  if(!jobs.length){er.textContent='Choose a file or paste some links first.';return false}
+  const have=new Set(sites.map(s=>s.url)),known=[...cats];let n=0,skip=0,first=null;
+  const total=jobs.reduce((a,j)=>a+j.items.length,0);
+  for(const j of jobs){let c=known.find(c=>c.name.toLowerCase()===j.name.toLowerCase());
+    const items=j.items.filter(s=>have.has(s.url)?(skip++,false):(have.add(s.url),true));if(!items.length)continue;
+    if(!c){c={id:uid(),name:j.name,icon:'star',color:Object.keys(COL)[known.length%8],order:top(known)};await put('cats',c);known.push(c)}
+    first=first||c.id;let o=top(inCat(c.id));
+    for(const s of items){const d={id:uid(),cat:c.id,note:'',img:'',auto:$('iAuto').checked,order:o++,...s};try{await put('sites',d)}catch{await new Promise(r=>setTimeout(r,2500));await put('sites',d)}n++;er.textContent=`Saving ${n} of ${total-skip}…`;}}
+  if(first){await load();pos.cat=first;drawList()}
+  $('iText').value='';$('iFile').value='';$('folders').replaceChildren();F=[];
+  toast(`Imported ${n} site${n===1?'':'s'}`+(skip?`, skipped ${skip} you already had`:''))})};
+
+$('bAdd').onclick=()=>siteForm();$('bEd').onclick=()=>siteForm(cur());$('bCat').onclick=()=>catForm();$('bCatEd').onclick=()=>catForm(cat());
+$('bImp').onclick=()=>{$('dImp').querySelector('.err').textContent='';$('dImp').showModal()};$('bHelp').onclick=()=>{$('sig').textContent='Move the stick now to test it.';$('dHelp').showModal()};
+
+/* start */
+centre();draw();
+load().then(()=>{db=store;assets=pictures;draw();navigator.storage?.persist?.().catch(()=>{})}).catch(()=>{msg="This browser won't let the page save anything. Check you aren't in a private window, then reload.";got=0;drawList()});
+}
+</script></body></html>
